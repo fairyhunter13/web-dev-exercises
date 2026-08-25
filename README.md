@@ -122,7 +122,7 @@ Newer options were considered and not used.
 (Baseline since August 2024) animates entry only, and what the question asks for is the
 *reposition* of the existing messages. Same-document View Transitions
 ([Baseline Newly available 14 October 2025](https://web.dev/blog/same-document-view-transitions-are-now-baseline-newly-available))
-do handle it, but they serialise, so a burst of messages queues up.
+do handle it, but they serialize, so a burst of messages queues up.
 
 Auto-scroll measures `scrollHeight - scrollTop - clientHeight` before the DOM updates, with
 `flush: 'pre'`, and only scrolls if the user was already at the bottom. Otherwise it shows a
@@ -169,7 +169,7 @@ deploying and not stopping at a clean `terraform validate`.
   `<stage>/POST/@connections/{connectionId}`, not `<api>/@connections/*`. What makes the short
   form wrong is the missing stage and method, not the `@connections` segment. The wrong form
   fails at runtime as a 403 that looks like a broken client. The policy in
-  [`lambda.tf`](infra/lambda.tf) grants `execution_arn/*`, which covers that path; narrow it to
+  [`lambda.tf`](infra/lambda.tf) grants `execution_arn/*`, which covers that path. Narrow it to
   the exact stage and method if you run more than one stage.
 - CloudFront's origin is the S3 REST endpoint, not the website endpoint. OAC cannot sign to the
   website endpoint, and the website endpoint needs a public bucket, which is the thing OAC
@@ -199,7 +199,7 @@ deploying and not stopping at a clean `terraform validate`.
 Nothing so far, and the working is below.
 
 The account is on the AWS free plan. The billing docs put it plainly: "The Free account plan
-ensures you won't incur any charges." If the credits run out or the plan ends, the account closes
+ensures you will not incur any charges." If the credits run out or the plan ends, the account closes
 instead of issuing a bill. `aws freetier get-account-plan-state` reports plan `FREE`, status
 `ACTIVE`, and, as of 12 August 2026, $140 of credits left, ending 12 February 2027.
 
@@ -229,7 +229,7 @@ both from `aws freetier get-account-plan-state` and runs [`teardown.sh`](infra/t
 either fires. [`teardown.yml`](.github/workflows/teardown.yml) calls it daily.
 
 It is fail-closed, and that is the only interesting thing about it. An API error, an unparseable
-date, an empty response and expired credentials all mean *not yet*; only a value that was parsed
+date, an empty response and expired credentials all mean *not yet*. Only a value that was parsed
 and clearly satisfies a trigger destroys anything. A false negative costs a few days of uptime on
 an account that is closing anyway. A false positive deletes a live demo while somebody is looking
 at it.
@@ -316,7 +316,7 @@ request, with no credentials at all, and fails if coverage drops below 80%.
 by running the end-to-end suite against the site it just deployed.
 
 `ci.yml` also runs a job that pulls every fenced code block out of ANSWERS.md, runs it, and diffs
-against the captured output beneath it. That is what keeps "paste it into a playground and it
+against the captured output below it. That is what keeps "paste it into a playground and it
 runs" honest.
 
 Two decisions behind that setup:
@@ -349,7 +349,7 @@ appear in a public build log.
 ## Versions
 
 As of August 2026: Vue 3.5.41, Vite 8.2.1, TypeScript ~6.0, Vitest 4.1, Playwright 1.62,
-Terraform ≥ 1.9 with AWS provider 6.x. The chat frontend pins exact versions; the four-file `js`
+Terraform ≥ 1.9 with AWS provider 6.x. The chat frontend pins exact versions. The four-file `js`
 directory does not.
 
 Neither Go module sets a `toolchain` directive. The `go` directives are the real floor each one

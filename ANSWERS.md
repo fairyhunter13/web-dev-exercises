@@ -52,7 +52,7 @@ everything else.
 
 **Technologies:** Go for the API and workers, PostgreSQL for state and the review queue, S3 for
 the bytes, SQS for image processing, CloudFront for delivery. Go and PostgreSQL are what I work
-in daily; my own cloud depth is GCP and GKE, with AWS on one team.
+in daily. My own cloud depth is GCP and GKE, with AWS on one team.
 
 Clients upload directly to S3 using a presigned POST policy rather than through the API. A
 presigned PUT can only pin an *exact* `Content-Length`, so it cannot express "up to 5 MB" for a
@@ -64,7 +64,7 @@ send 5 GB to a URL you issued expecting 5 MB. A POST policy's `content-length-ra
 Two buckets, and approval copies between them:
 
 - `photos-quarantine`: private, never a CloudFront origin, lifecycle-expired.
-- `photos-public`: the only bucket the CDN can read, via Origin Access Control.
+- `photos-public`: the only bucket the CDN can read, through Origin Access Control.
 
 Approval copies the object from quarantine to public rather than flipping a flag. That is
 requirement 1 made concrete: an unapproved photo is unreachable because it is not in any bucket
@@ -123,7 +123,7 @@ CREATE TABLE moderation_events (
 ```
 
 `photos.status` is a denormalised read model, written in the same transaction as the event. The
-event log is the source of truth; the column exists so the queue query does not have to fold
+event log is the source of truth. The column exists so the queue query does not have to fold
 history on every read. `reason_code` is a controlled vocabulary rather than a free-text note,
 and `appealed` is a real status, because a restriction decision has to be contestable.
 
@@ -584,7 +584,7 @@ Output, in the order the demo actually emits it: the failure path prints
 
 The nesting disappears, but the change that matters is the errors. The originals call back with
 a *string*, `"URL is required"`, which has no stack and cannot be caught by any `catch` up the
-chain; rejecting with `new Error(err)` fixes both. That is a bug in the supplied code, not just
+chain. Rejecting with `new Error(err)` fixes both. That is a bug in the supplied code, not just
 a style difference. `promisify` is inlined here so the file runs unchanged in a playground —
 Node's `util.promisify` is what I would use in a real project.
 
@@ -630,7 +630,7 @@ work for primitives and `reactive()` does not.
 
 That is the Vue 2 to Vue 3 dividing line. Vue 2 used `Object.defineProperty`, which could not
 detect property addition or removal and needed `Vue.set` or `this.$set`. Vue 3 removed `Vue.set`
-entirely: the Proxy makes it unnecessary, and adding a new property or assigning to an array
+fully: the Proxy makes it unnecessary, and adding a new property or assigning to an array
 index is tracked normally.
 
 The caveats that *are* real in Vue 3:
@@ -678,7 +678,7 @@ write back. In dev mode Vue warns if you assign to a prop directly.
 
 ## 3. Most common cause of memory leaks, and how they can be solved
 
-Ranked by how often they come up:
+Ranked by how frequently they come up:
 
 1. Listeners and timers on things Vue does not own: `window.addEventListener`,
    `setInterval`, `IntersectionObserver`, a WebSocket. Vue tears down its own bindings on
@@ -717,7 +717,7 @@ what I would pick and why.
   function returning refs and functions, so it reads like a composable and types itself
   without helper generics.
 - **Vuex** is in maintenance mode and no longer recommended for new projects. Pinia drops
-  mutations entirely, since actions mutate state directly, and that removes most of the Vuex
+  mutations fully, since actions mutate state directly, and that removes most of the Vuex
   ceremony.
 - On the React side at FrankieOne I worked alongside a Redux Toolkit and React Query codebase.
   My work there was backend, and I read that state layer more than I wrote it.
@@ -731,7 +731,7 @@ local, and `provide` with `inject` covers the middle ground.
 ## 5. Pre-rendering vs server side rendering
 
 Both produce real HTML before any JavaScript runs, so both fix the blank-page and crawler
-problems of a pure SPA. The difference is *when* the render happens.
+problems of a pure SPA. The difference is *when* the render occurs.
 
 - **Pre-rendering, or SSG,** renders once at build time to a static file. It serves from a CDN,
   costs nothing per request and cannot go down under load. It cannot show per-request data, so
@@ -761,7 +761,7 @@ SPA. There is nothing to index and nothing cacheable.
 
 Ordered most important first, following the [OWASP Top 10:2025](https://owasp.org/Top10/).
 
-1. **Broken access control.** Authorise every request, on the server, per object.
+1. **Broken access control.** Authorize every request, on the server, per object.
    Still #1, and it now absorbs SSRF. The common real-world bug is IDOR: the endpoint checks
    that you are logged in but not that the record belongs to you. Deny by default, and make
    the ownership check part of the data access path, as a scoped query such as
@@ -780,7 +780,7 @@ Ordered most important first, following the [OWASP Top 10:2025](https://owasp.or
    warning nobody reads. This is broader than "old library" now, and covers the build system,
    the CI runners and the publishing pipeline.
 
-4. **Cryptographic failures.** TLS everywhere, and hash passwords properly.
+4. **Cryptographic failures.** TLS everywhere, and hash passwords correctly.
    HTTPS with HSTS, and nothing sensitive in a URL, a log or `localStorage`. For passwords,
    Argon2id, or scrypt, or bcrypt at a current cost. Never SHA-256, never unsalted. Encrypt at
    rest and keep the keys in a KMS or secret manager, never in the repo. Two pieces of
@@ -889,23 +889,23 @@ INP ≤ 200 ms and CLS ≤ 0.1. INP replaced FID in March 2024.
 6. Cache aggressively and correctly. Immutable, content-hashed filenames with
    `Cache-Control: max-age=31536000, immutable`. Short TTL plus `ETag` on HTML.
    `stale-while-revalidate` for the middle ground. A CDN in front of everything static. On the
-   server, cache expensive queries and computed responses in Redis, with a real invalidation
+   server, cache expensive queries and calculated responses in Redis, with a real invalidation
    strategy behind it.
 
 7. Fix the backend and the database. TTFB gates every other metric, because nothing renders
    before the first byte. Index for the queries you actually run, using `EXPLAIN ANALYZE`.
    Kill N+1 queries, paginate, pool connections, and move anything that does not have to
-   happen inside the request into a queue. Compress with Brotli, and run
+   occur inside the request into a queue. Compress with Brotli, and run
    HTTP/2 or HTTP/3 end to end.
 
-8. Reduce and prioritise network work. Preconnect to critical third-party origins,
+8. Decrease and prioritise network work. Preconnect to critical third-party origins,
    preload critical fonts, self-host and subset them, inline critical CSS and defer the
    rest, and put `defer` or `async` on scripts. Audit third-party tags hard. Analytics, chat
-   widgets and tag managers are often the largest single cost on a page and the easiest to
+   widgets and tag managers are frequently the largest single cost on a page and the easiest to
    cut.
 
 9. Prefetch the next navigation. `<link rel="prefetch">` or the Speculation Rules API for
-   the likely next route makes it feel instant. It is cheap, and often the biggest perceived
+   the likely next route makes it feel instant. It is cheap, and frequently the biggest perceived
    improvement per line of code.
 
 Some advice on older lists is now wrong and should be dropped. HTTP/2 Server Push was removed
@@ -1012,7 +1012,7 @@ The interesting part of this question is the punctuation and the double spaces.
   digit" predicate strips punctuation and collapses the double and triple spaces in the same
   pass. The predicate tests `unicode.IsLetter` rather than a byte range, so it is correct for
   non-ASCII input.
-- Deterministic output. Go randomises map iteration order, so `main` prints via
+- Deterministic output. Go randomises map iteration order, so `main` prints through
   `slices.Sorted(maps.Keys(counts))`.
 
 `go test ./...` passes, including a case that calls `main()` with `os.Stdout` swapped for a
@@ -1153,12 +1153,12 @@ right before it animates anything:
 4. no `display: inline` children, because FLIP cannot transform them.
 
 Item 3 is defensive here. This transcript is append-only, so nothing leaves during a normal
-session, and the rule is in the stylesheet so the behaviour does not depend on that staying
+session, and the rule is in the stylesheet so the behavior does not depend on that staying
 true.
 
-To be precise about what the viewer actually sees: the list is a top-anchored scrolling column,
+To be accurate about what the viewer actually sees: the list is a top-anchored scrolling column,
 so until it overflows, the existing bubbles do not move and `.msg-move` has nothing to animate.
-The upward motion the question describes comes from the smooth auto-scroll below. `.msg-move`
+The up motion the question describes comes from the smooth auto-scroll below. `.msg-move`
 takes over once the column is full and messages are genuinely repositioned, which is the case
 FLIP exists for.
 

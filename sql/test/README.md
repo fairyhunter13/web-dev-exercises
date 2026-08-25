@@ -1,19 +1,19 @@
 # sql/test
 
 A harness for the three answers in `sql/`. It does not touch the answer
-files; it runs them against synthetic fixtures and checks the output.
+files. It runs them against synthetic fixtures and checks the output.
 
 ## Dialect caveat
 
 This runs on SQLite (3.44.4). The answers were verified against w3schools'
 SQL Server (ODBC Driver 17) editor -- see the "Dialect note" in
-`level1_germany_count.sql`. The three queries happen to use no dialect-
+`level1_germany_count.sql`. The three queries occur to use no dialect-
 specific syntax (no `TOP`, no bracket identifiers, no SQL Server functions),
 so the same SQL runs unchanged on both engines. That is a coincidence of
 these particular queries, not a general guarantee, and it is a real
-limitation of this harness: it proves the query logic is correct against
+limit of this harness: it proves the query logic is correct against
 these fixtures, not that the query is valid SQL Server syntax. The
-screenshots in `docs/evidence/` remain the evidence for that.
+screenshots in `docs/evidence/` stay the evidence for that.
 
 ## What the fixtures cover
 
@@ -24,7 +24,7 @@ to hit the boundaries the answer comments argue, not to look like Northwind:
   with exactly 4 (dropped)
 - two customers with the same name but different CustomerIDs, both with
   enough orders to qualify -- this is why level 3 groups by CustomerID as
-  well as CustomerName; grouping by name alone would collapse them into one
+  well as CustomerName. Grouping by name alone would collapse them into one
   row
 - a customer with zero orders, to back up the INNER JOIN argument: it never
   reaches HAVING because the join drops it first
