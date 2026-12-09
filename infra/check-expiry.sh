@@ -65,7 +65,12 @@ fi
 # against it deletes nothing and exits 0, so a run that mistook it for "already
 # done" would write the marker and report success having destroyed nothing.
 # Without the marker to confirm it, empty state is a hard error.
-if [[ -f versions.tf ]] && terraform init -input=false -upgrade=false >/dev/null 2>&1; then
+if [[ -f versions.tf ]]; then
+  if ! init_out="$(terraform init -input=false -upgrade=false 2>&1)"; then
+    echo "ERROR: terraform init failed, so the empty-state guard cannot run. Not proceeding." >&2
+    printf '%s\n' "$init_out" | tail -15 >&2
+    exit 1
+  fi
   if [[ -z "$(terraform state list 2>/dev/null)" ]]; then
     echo "ERROR: Terraform state is empty and there is no $MARKER." >&2
     echo "Either the state was lost, or the backend is misconfigured. Not proceeding." >&2

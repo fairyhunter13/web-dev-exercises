@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+    inputs:
+      rehearse:
+        description: Run teardown.sh --dry-run instead of the expiry check
+        type: boolean
+        default: false
 
 # Read-only by default. The one job that needs to write says so itself.
 permissions:
@@ -79,7 +84,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         if: steps.due.outputs.due == '1'
         with:
-          terraform_version: 1.9.8
+          terraform_version: 1.14.7
           # Same reason as the check job: the wrapper rewrites stdout to add
           # ::debug:: annotations, putting Terraform's output through a second
           # path this repository has not audited.
@@ -166,7 +171,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.9.8
+          terraform_version: 1.14.7
           # The wrapper rewrites stdout to add ::debug:: annotations, which puts
           # Terraform's output through a second path that this repository has
           # not audited. teardown.sh redirects the destroy to a file precisely
@@ -197,5 +202,11 @@ jobs:
       # real one from here would mean putting it on a public repository's
       # artifact storage, which is the thing this whole arrangement avoids.
       - name: check-expiry
+        if: ${{ !inputs.rehearse }}
         working-directory: infra
         run: ./check-expiry.sh
+
+      - name: Rehearse the teardown
+        if: ${{ inputs.rehearse }}
+        working-directory: infra
+        run: ./teardown.sh --dry-run
