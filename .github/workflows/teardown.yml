@@ -92,7 +92,14 @@ jobs:
 
       - name: Name the chat-demo profile
         if: steps.due.outputs.due == '1'
-        run: mkdir -p ~/.aws && printf '[profile chat-demo]\nregion = ap-southeast-1\n' > ~/.aws/config
+        run: |
+          mkdir -p ~/.aws
+          cat > ~/.aws/env-creds <<'EOF'
+          #!/bin/sh
+          exec jq -n '{Version: 1, AccessKeyId: env.AWS_ACCESS_KEY_ID, SecretAccessKey: env.AWS_SECRET_ACCESS_KEY, SessionToken: env.AWS_SESSION_TOKEN}'
+          EOF
+          chmod +x ~/.aws/env-creds
+          printf '[profile chat-demo]\nregion = ap-southeast-1\ncredential_process = %s\n' "$HOME/.aws/env-creds" > ~/.aws/config
 
       - name: Install age
         if: steps.due.outputs.due == '1'
@@ -183,7 +190,14 @@ jobs:
           terraform_wrapper: false
 
       - name: Name the chat-demo profile
-        run: mkdir -p ~/.aws && printf '[profile chat-demo]\nregion = ap-southeast-1\n' > ~/.aws/config
+        run: |
+          mkdir -p ~/.aws
+          cat > ~/.aws/env-creds <<'EOF'
+          #!/bin/sh
+          exec jq -n '{Version: 1, AccessKeyId: env.AWS_ACCESS_KEY_ID, SecretAccessKey: env.AWS_SECRET_ACCESS_KEY, SessionToken: env.AWS_SESSION_TOKEN}'
+          EOF
+          chmod +x ~/.aws/env-creds
+          printf '[profile chat-demo]\nregion = ap-southeast-1\ncredential_process = %s\n' "$HOME/.aws/env-creds" > ~/.aws/config
 
       # teardown.sh will not destroy anything it could not archive first, and
       # the archive is age-encrypted, so the binary has to be here before the
