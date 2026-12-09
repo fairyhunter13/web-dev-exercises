@@ -97,7 +97,6 @@ data "aws_iam_policy_document" "teardown" {
     sid    = "LogGroups"
     effect = "Allow"
     actions = [
-      "logs:DescribeLogGroups",
       "logs:ListTagsForResource",
       "logs:DeleteLogGroup",
     ]
@@ -115,6 +114,7 @@ data "aws_iam_policy_document" "teardown" {
       "budgets:ModifyBudget",
       "budgets:DescribeBudget",
       "budgets:DeleteBudget",
+      "budgets:ListTagsForResource",
     ]
     resources = ["arn:aws:budgets::${data.aws_caller_identity.current.account_id}:budget/*"]
   }
@@ -165,6 +165,7 @@ data "aws_iam_policy_document" "teardown" {
       "sts:GetCallerIdentity",
       "iam:ListRoles",
       "iam:ListUsers",
+      "logs:DescribeLogGroups",
       "iam:GetOpenIDConnectProvider",
       "iam:ListOpenIDConnectProviders",
       "iam:DeleteOpenIDConnectProvider",
