@@ -164,6 +164,7 @@ data "aws_iam_policy_document" "teardown" {
     actions = [
       "sts:GetCallerIdentity",
       "iam:ListRoles",
+      "iam:ListUsers",
       "iam:GetOpenIDConnectProvider",
       "iam:ListOpenIDConnectProviders",
       "iam:DeleteOpenIDConnectProvider",
