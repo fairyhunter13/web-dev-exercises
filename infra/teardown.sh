@@ -105,7 +105,7 @@ echo "archive verified"
 
 if [[ -n "$DRY_RUN" ]]; then
   step "dry run: plan only, from here on nothing is changed"
-  terraform plan -destroy -input=false | tail -5
+  terraform plan -destroy -input=false -no-color | grep -E '^(Plan:|No changes)'
   echo
   echo "dry run complete; $COUNT resources would be destroyed"
   exit 0
