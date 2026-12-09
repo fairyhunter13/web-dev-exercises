@@ -101,6 +101,8 @@ data "aws_iam_policy_document" "teardown" {
       "logs:DeleteLogGroup",
     ]
     resources = [
+      aws_cloudwatch_log_group.lambda.arn,
+      aws_cloudwatch_log_group.access.arn,
       "${aws_cloudwatch_log_group.lambda.arn}:*",
       "${aws_cloudwatch_log_group.access.arn}:*",
     ]
