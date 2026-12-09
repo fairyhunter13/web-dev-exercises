@@ -79,6 +79,10 @@ if [[ -z "$resources" ]]; then
 fi
 COUNT="$(wc -l <<<"$resources")"
 echo "state holds $COUNT resources"
+if [[ -z "${TF_VAR_budget_email:-}" ]]; then
+  TF_VAR_budget_email="$(terraform state pull | jq -r '[.resources[] | select(.type == "aws_budgets_budget") | .instances[0].attributes.notification[0].subscriber_email_addresses[0]][0] // empty')"
+  export TF_VAR_budget_email
+fi
 
 # ---------------------------------------------------------------- 1. archive gate
 
