@@ -90,6 +90,10 @@ jobs:
           # path this repository has not audited.
           terraform_wrapper: false
 
+      - name: Name the chat-demo profile
+        if: steps.due.outputs.due == '1'
+        run: mkdir -p ~/.aws && printf '[profile chat-demo]\nregion = ap-southeast-1\n' > ~/.aws/config
+
       - name: Install age
         if: steps.due.outputs.due == '1'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
@@ -177,6 +181,9 @@ jobs:
           # not audited. teardown.sh redirects the destroy to a file precisely
           # so it stays out of the log; the wrapper would undo that.
           terraform_wrapper: false
+
+      - name: Name the chat-demo profile
+        run: mkdir -p ~/.aws && printf '[profile chat-demo]\nregion = ap-southeast-1\n' > ~/.aws/config
 
       # teardown.sh will not destroy anything it could not archive first, and
       # the archive is age-encrypted, so the binary has to be here before the
